@@ -32,8 +32,10 @@ export async function createFixture({
   const state = await fs.mkdtemp(path.join(root, 'target/opencode-native-session-'));
   cwd ??= path.join(state, 'project');
   await fs.mkdir(cwd, { recursive: true });
-  const configDir = path.join(state, 'config');
-  await fs.mkdir(configDir);
+  // OpenCode installs the plugin SDK in every config directory, including XDG.
+  // Share the frozen host so a cold start never needs a second registry install.
+  const configDir = path.join(state, 'xdg', 'config', 'opencode');
+  await fs.mkdir(configDir, { recursive: true });
   for (const name of ['package.json', 'package-lock.json'])
     await fs.copyFile(path.join(hostDirectory, name), path.join(configDir, name));
   await fs.symlink(
