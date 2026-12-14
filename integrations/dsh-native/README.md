@@ -55,8 +55,8 @@ Enable this bundle when choosing the native provider; its bundle patch disables
 `fs-sandbox` and the existing `xnip-mcp` bridge, then inserts exactly one
 `xnip-native-fs` entry. Removing it restores the earlier bundle composition.
 
-Recorded host-lifecycle evidence covers Linux with DSH 0.2.1 rc.1–rc.5 and
-0.2.2 rc.1/rc.3. Validation uses the real official Loader, tools, idle AgentLoop,
+Recorded host-lifecycle evidence covers Linux with DSH 0.2.1 rc.1–rc.5,
+0.2.2 rc.1/rc.3/rc.5 and 0.3.0 rc.1. Validation uses the real official Loader, tools, idle AgentLoop,
 approval service, Session, sandbox and diff presentation, without model calls.
 The lifecycle verifies provider bytes and these official host contracts.
 Third-party plugins remain under the user's host configuration; xnip's lifecycle

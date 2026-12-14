@@ -19,7 +19,7 @@ export async function loadRuntime(hostRoot) {
 
 /** Both official dispatch APIs retain the host's policy and event pipeline. */
 export async function callTool(ctx, name, args, { signal = new AbortController().signal, callId, agent } = {}) {
-  if (typeof ctx.tools.setExecutor === 'function') {
+  if (typeof ctx.tools.setExecutor === 'function' || typeof ctx.tools.setRoot === 'function') {
     const batch = await ctx.tools.execute({ signal, agent,
       calls: [{ type: 'tool-call', id: callId, name, arguments: JSON.stringify(args) }],
       ...(agent ? { log: { turn: 1, step: 1 } } : {}),
@@ -35,8 +35,16 @@ export async function createFixture({ hostRoot, cwd, executable, native = true, 
   try {
     await ctx.plugin(host['dsh-system-prompt'].default);
     const batch = typeof host['dsh-tools'].default.prototype.setExecutor === 'function';
-    await ctx.plugin(host['dsh-tools'].default, batch ? {} : { mode: 'native' });
-    if (batch) await ctx.plugin(await host.load('@deepseek-ai/dsh-tool-executor-native'));
+    const registry = typeof host['dsh-tools'].default.prototype.setRoot === 'function';
+    await ctx.plugin(host['dsh-tools'].default, batch || registry ? {} : { mode: 'native' });
+    if (registry) await ctx.plugin(await host.load('@deepseek-ai/dsh-tool-registry-native'));
+    else if (batch) await ctx.plugin(await host.load('@deepseek-ai/dsh-tool-executor-native'));
+    const { Session, SESSION_FORMAT_VERSION } = host['dsh-session'];
+    const splitSession = typeof Session?.create !== 'function';
+    if (splitSession) {
+      await ctx.plugin((await host.load('@deepseek-ai/dsh-session-store')).default);
+      await ctx.plugin((await host.load('@deepseek-ai/dsh-session-data-persisted')).default);
+    }
     await ctx.plugin(host['dsh-session-projection'].default);
     await ctx.plugin(host['dsh-sandbox-policy'].default, { mode, workspaceRoot: cwd });
     const nativePlugin = (plugin?.createXnipPlugin ?? createXnipPlugin)({ executable, loadHost: async () => ({
@@ -64,16 +72,21 @@ export async function createFixture({ hostRoot, cwd, executable, native = true, 
     const adapter = compactPlugin.createCompactToolsPlugin && !compactPlugin.compactBuiltin
       ? compactPlugin.createCompactToolsPlugin(() => host['dsh-tool-fs']) : compactPlugin;
     await ctx.plugin(compact ? adapter : host['dsh-tool-fs'], { ...toolConfig, readImage: false });
-    const { Session, SESSION_FORMAT_VERSION } = host['dsh-session'];
     const id = 'xnip-native-validation';
-    const session = Session.create(id, [], { version: SESSION_FORMAT_VERSION, id, createdAt: 0, cwd, isSeeded: false });
+    const session = splitSession
+      ? ctx.sessions.prepare(await ctx.sessionData.create(id, { cwd }, {}), { mode: 'create' })
+      : Session.create(id, [], { version: SESSION_FORMAT_VERSION, id, createdAt: 0, cwd, isSeeded: false });
+    if (splitSession) {
+      ctx.effect(() => ctx.sessions.enter(session));
+      ctx.sessions.announce(session);
+    }
     const agent = { id, session, options: {}, ctx };
     let nextCall = 0;
     return {
       ctx, agent, host,
       async describe() {
         const assembly = await ctx.systemPrompt.assemble({ agent, scope: agent });
-        return { tools: ctx.tools.schemas(agent), prompt: host['dsh-system-prompt'].renderPrompt(assembly) };
+        return { tools: ctx.tools.schemas?.(agent) ?? assembly.tools, prompt: host['dsh-system-prompt'].renderPrompt(assembly) };
       },
       call(name, args, signal = new AbortController().signal) {
         return callTool(ctx, name, args, { signal, callId: `native-${++nextCall}`, agent });

@@ -25,7 +25,8 @@ test('official DSH provider preserves catalog, byte edits, observations, sandbox
   const newCatalog = await fixture.describe();
   assert.deepEqual(newCatalog.tools, oldCatalog.tools);
   assert.equal(newCatalog.prompt, oldCatalog.prompt);
-  assert.deepEqual(newCatalog.tools.map(tool => tool.name), ['read', 'write', 'edit']);
+  assert.deepEqual(newCatalog.tools.map(tool => tool.name).sort(),
+    typeof fixture.ctx.tools.setRoot === 'function' ? ['apply_patch', 'edit', 'read', 'write'] : ['edit', 'read', 'write']);
   const created = path.join(cwd, 'created.txt');
   const written = await fixture.call('write', { file_path: created, content: 'created\r\n尾巴' });
   assert.equal(written.isError, false, JSON.stringify(written));

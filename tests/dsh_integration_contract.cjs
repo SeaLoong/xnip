@@ -65,3 +65,12 @@ test('resolver and official bridge loading failures propagate without registerin
   await assert.rejects(createXnipPlugin({ resolveNativeExecutable: native,
     loadMcpClient: async () => ({}) }).apply(ctx), /official DSH MCP client/);
 });
+
+test('DSH bundles leave host version selection to runtime capability checks', () => {
+  for (const manifest of [require('../npm/xnip/package.json'), require('../integrations/dsh-native/package.json')]) {
+    assert.ok(manifest.dsh.bundle.patch);
+    for (const peers of [manifest.peerDependencies, manifest.peerDependenciesMeta]) {
+      assert.deepEqual(Object.keys(peers ?? {}).filter(name => name.startsWith('@deepseek-ai/dsh')), []);
+    }
+  }
+});

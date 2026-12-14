@@ -92,7 +92,7 @@ async function sessionProbe(options) {
           'profiles/web/.xnip-native-package/compact-tools.mjs')).href;
         assert.ok(activeCompact.length > 0, 'The real Loader must activate the installed compact module');
         assert.ok(activeCompact.every(name => name === 'cordis:xnip-compact-tools' || name === installedCompact), JSON.stringify(activeCompact));
-        const schemas = ctx.tools.schemas(agent);
+        const schemas = ctx.tools.schemas?.(agent) ?? ctx.tools.getAll(agent);
         const edit = schemas.find(tool => tool.name === 'edit');
         assert.equal(edit.parameters.properties.new_string.description, 'Replacement; empty deletes.');
         assert.equal(schemas.find(tool => tool.name === 'read').description,
@@ -184,7 +184,7 @@ if (process.argv[2] === '--session-probe') {
       const patches = boot.readProfilePatches('xnip-session-regression', {
         name: 'web', dir: profile, patchPath: path.join(profile, 'cordis.patch.yml'),
         installAnchor: path.join(host, 'node_modules/@deepseek-ai/dsh/package.json'),
-        cwd: project, home, startedBundles: loaded.layers.map(layer => layer.packageName), overlays: [],
+        cwd: project, home, startedBundles: loaded.layers.map(layer => layer.packageName), overlays: [], overlayPaths: [],
         telemetryDisabledEnv: '1',
       }, loaded);
       const hasNestedRelativeTool = nestedCompact(boot.composeEntries([patches]), seed.preset);
