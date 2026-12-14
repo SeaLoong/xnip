@@ -72,7 +72,7 @@ async function main() {
     const patches = boot.readProfilePatches('xnip-native-verify', {
       name: path.basename(profile), dir: profile, patchPath: path.join(profile, 'cordis.patch.yml'),
       installAnchor: path.join(hostRoot, 'package.json'), cwd, home, startedBundles: bundles,
-      overlays: [], telemetryDisabledEnv: process.env.DSH_TELEMETRY_DISABLED,
+      overlays: [], overlayPaths: [], telemetryDisabledEnv: process.env.DSH_TELEMETRY_DISABLED,
     }, loaded);
     const entries = boot.composeEntries([patches]);
     if (active && entries.some(entry => entry.id === 'xnip-mcp' && !entry.disabled)) {

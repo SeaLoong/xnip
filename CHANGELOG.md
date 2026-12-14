@@ -4,6 +4,8 @@ User-visible changes are recorded here. Versions follow Semantic Versioning; com
 
 ## [Unreleased]
 
+- Support DSH 0.3.0-rc.1 profile overlays, session services and native tool registry. Remove DSH peer version gates from both native and MCP bundles.
+
 ## [0.6.9] - 2026-11-25
 
 - Load compact filesystem tools from the running DSH installation so a fresh profile can create and resume sessions without manually installing `@deepseek-ai/dsh-tool-fs`.

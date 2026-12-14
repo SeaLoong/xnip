@@ -14,7 +14,7 @@ export async function validateHostGovernance(options) {
       '@deepseek-ai/dsh-agent', '@deepseek-ai/dsh-llm', '@deepseek-ai/dsh-agent-loop',
       '@deepseek-ai/dsh-user-approval',
     ].map(fixture.host.load));
-    await ctx.plugin(fixture.host['dsh-session'].default);
+    if (!ctx.sessions) await ctx.plugin(fixture.host['dsh-session'].default);
     await ctx.plugin(Agents.default);
     await ctx.plugin(Llm.default);
     await ctx.plugin(Loop.default);

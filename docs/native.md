@@ -9,7 +9,7 @@ CLI, MCP and skills remain available.
 
 | Host | Native adapter | Verified versions |
 |---|---|---|
-| DSH | L3 filesystem provider; transactional profile installer below | 0.2.1 rc.1–rc.5; 0.2.2 rc.1/rc.3; Linux host journey |
+| DSH | L3 filesystem provider; transactional profile installer below | 0.2.1 rc.1–rc.5; 0.2.2 rc.1/rc.3/rc.5; 0.3.0 rc.1; Linux |
 | Pi | L2′ native tool override; explicit [extension setup](pi-native.md) | `1.3.0` |
 | Gemini SDK | Local `Config` filesystem service; [per-tool execution scope](gemini-native.md) | `@google/gemini-cli-core` `0.71.1` |
 | Cline SDK | `apply_patch` executor with official parsing and tools; [SDK setup](cline-native.md) | `@cline/sdk` `0.2.0` |
@@ -46,9 +46,10 @@ The [`integrations/dsh-native`](../integrations/dsh-native/) adapter keeps
 DSH's `read`, `write` and `edit` tools. It delegates writes to `xnip native serve`
 and retains host path resolution, observations, sandbox, approval and diff
 presentation. The same provider has been verified with official DSH
-0.2.1 rc.1–rc.5 and 0.2.2 rc.1/rc.3. Selection checks filesystem and
-tool-executor capabilities; the peer ranges cover these release families,
-including their prereleases.
+0.2.1 rc.1–rc.5, 0.2.2 rc.1/rc.3/rc.5 and 0.3.0 rc.1. Both DSH bundles
+omit npm peer version ranges so a new prerelease can load. Native validation
+checks filesystem methods, tool dispatch and session services at runtime.
+After updating xnip, reinstall the native adapter to refresh its profile copy.
 
 Lifecycle checks cover provider bytes plus the official host's observation,
 sandbox, approval and diff contracts. Third-party plugins

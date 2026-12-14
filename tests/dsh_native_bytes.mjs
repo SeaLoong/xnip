@@ -26,7 +26,8 @@ for (const scenario of fixtures) {
     resources.defer(() => fs.rm(cwd, { recursive: true, force: true }));
     const runtime = await createFixture({ hostRoot, cwd, executable });
     resources.defer(() => runtime.close());
-    assert.deepEqual((await runtime.describe()).tools.map(tool => tool.name), ['read', 'write', 'edit']);
+    assert.deepEqual((await runtime.describe()).tools.map(tool => tool.name).sort(),
+      typeof runtime.ctx.tools.setRoot === 'function' ? ['apply_patch', 'edit', 'read', 'write'] : ['edit', 'read', 'write']);
     for (const [file, text] of Object.entries(scenario.files)) {
       await fs.mkdir(path.dirname(path.join(cwd, file)), { recursive: true });
       await fs.writeFile(path.join(cwd, file), text);

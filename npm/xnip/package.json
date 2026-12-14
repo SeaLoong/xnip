@@ -43,14 +43,6 @@
       "patch": "./integrations/dsh/cordis.patch.yml"
     }
   },
-  "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": ">=0.2.1-0 <0.2.2-0 || >=0.2.2-0 <0.2.3-0"
-  },
-  "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-mcp-client": {
-      "optional": true
-    }
-  },
   "scripts": {
     "prepack": "node lib/validate.cjs"
   },

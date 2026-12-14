@@ -56,8 +56,15 @@ async function validatePackagedProfile({ mcp = false, compact = false } = {}) {
       ['working-directory', 'dsh-working-directory', { defaultDirectory: project }],
       ['tool-fs', 'dsh-tool-fs', { readImage: false }],
     ];
+    if (typeof (await load('@deepseek-ai/dsh-session')).Session?.create !== 'function') {
+      plugins.find(row => row[0] === 'sessions')[1] = 'dsh-session-store';
+      plugins.push(['session-data-persisted', 'dsh-session-data-persisted']);
+    }
     const toolsModule = await load('@deepseek-ai/dsh-tools');
-    if (typeof toolsModule.default.prototype.setExecutor === 'function') {
+    if (typeof toolsModule.default.prototype.setRoot === 'function') {
+      plugins.find(row => row[0] === 'tools').splice(2);
+      plugins.push(['native-registry', 'dsh-tool-registry-native']);
+    } else if (typeof toolsModule.default.prototype.setExecutor === 'function') {
       plugins.find(row => row[0] === 'tools').splice(2);
       plugins.push(['native-executor', 'dsh-tool-executor-native']);
     }
@@ -117,7 +124,7 @@ async function validatePackagedProfile({ mcp = false, compact = false } = {}) {
     assert.deepEqual(profile.skippedBundles, []);
     const entries = Boot.composeEntries([Boot.readProfilePatches('xnip-packaged-test', {
       name: 'validation', dir: profileDir, patchPath: path.join(profileDir, 'cordis.patch.yml'),
-      installAnchor, cwd: project, home, startedBundles: profile.bundles, overlays: [],
+      installAnchor, cwd: project, home, startedBundles: profile.bundles, overlays: [], overlayPaths: [],
     }, profile)]);
     assert.equal(entries.find(entry => entry.id === 'fs-sandbox')?.disabled, true);
     assert.equal(entries.filter(entry => entry.id === 'xnip-native-fs' && !entry.disabled).length, 1);
@@ -133,7 +140,8 @@ async function validatePackagedProfile({ mcp = false, compact = false } = {}) {
     ctx.on('llm/stream', () => { modelCalls++; throw new Error('Native E2E validation executes tools without model generation'); });
     // No createXnipPlugin(), dependency injection, synthetic FS or ToolRuntime.
     assert.ok(ctx.fs.editor, 'The composed default plugin must own the native process');
-    assert.deepEqual(ctx.tools.schemas().map(tool => tool.name), ['read', 'write', 'edit']);
+    const expectedTools = ['read', 'write', 'edit', ...(typeof ctx.tools.setRoot === 'function' ? ['apply_patch'] : [])];
+    assert.deepEqual((ctx.tools.schemas?.() ?? ctx.tools.getAll()).map(tool => tool.name), expectedTools);
     const target = path.join(project, 'actual.txt');
     await fs.writeFile(target, 'unchanged\r\nold\r\n尾巴');
     handle = await ctx.agents.create({ sessionId: 'installed-default-proof', meta: { cwd: project } });
@@ -166,7 +174,7 @@ async function validatePackagedProfile({ mcp = false, compact = false } = {}) {
       let restoredModelCalls = 0;
       running.ctx.on('llm/stream', () => { restoredModelCalls++; throw new Error('Restored MCP E2E validation executes tools without model generation'); });
       assert.equal(Boolean(running.ctx.fs.editor), false);
-      assert.deepEqual(running.ctx.tools.schemas().map(tool => tool.name).sort(), ['read', 'write', 'edit',
+      assert.deepEqual((running.ctx.tools.schemas?.() ?? running.ctx.tools.getAll()).map(tool => tool.name).sort(), [...expectedTools,
         ...['xnip_apply', 'xnip_edit', 'xnip_find', 'xnip_peek', 'xnip_recover'].map(name => 'mcp__xnip__' + name)].sort());
       const result = await callTool(running.ctx, 'mcp__xnip__xnip_edit',
         { file: target, old: 'new', text: 'restored' }, { callId: 'restored-mcp' });
