@@ -107,7 +107,7 @@ fn describe() -> Value {
         "execution_level":"official Goose EditTools and GooseClient/McpClient, without model/provider orchestration",
         "tools":tools(),"model_calls":0,"global_configuration_changes":false,
         "native_tool":"EditTools.file_edit_with_cwd/file_write_with_cwd",
-        "dependencies":{"rmcp":"3.4.1","schemars":"1.2.2","serde":"1.0.229","serde_json":"1.0.151","tokio":"1.53.1"},
+        "dependencies":{"rmcp":"3.4.1","schemars":"1.2.2","serde":"1.0.229","serde_json":"1.0.157","tokio":"1.53.1"},
         "context_adapters":["Direct editor dispatch around unchanged EditTools; edit/write Tool declarations and schema helper are compiled verbatim from the verified official registration",
             "Goose ToolCallContext retains only session_id/working_dir/tool_call_request_id; containers and extension leases are excluded",
             "Human elicitation manager rejects requests; no approval UI, model provider, telemetry or credential store is constructed",

@@ -7,6 +7,7 @@ User-visible changes are recorded here. Versions follow Semantic Versioning; com
 ## [0.6.10] - 2026-12-14
 
 - Support DSH 0.3.0-rc.1 profile overlays, session services and native tool registry. Remove DSH peer version gates from both native and MCP bundles.
+- Update serde_json to 1.0.157 in the CLI and Goose benchmark adapter to address deserialization advisories.
 
 ## [0.6.9] - 2026-11-25
 
